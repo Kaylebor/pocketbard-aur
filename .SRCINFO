@@ -1,0 +1,25 @@
+pkgbase = pocketbard
+	pkgdesc = Interactive music and ambience for tabletop RPG sessions
+	pkgver = 3.2.4
+	pkgrel = 1
+	url = https://www.pocketbard.app/
+	arch = x86_64
+	license = LicenseRef-Proprietary
+	depends = glibc
+	depends = gcc-libs
+	depends = alsa-lib
+	depends = fontconfig
+	depends = freetype2
+	depends = libglvnd
+	depends = libx11
+	depends = libxext
+	depends = libxi
+	depends = libxrender
+	depends = libxtst
+	depends = zlib
+	options = !strip
+	options = !debug
+	source = https://downloads.pocketbard.app/desktop/releases/v3.2.4-b245/pocketbard-3.2.4-245-linux-amd64.tar.gz
+	sha256sums = 1fdb3f6881b43a604ac8edef12123392fbf5be79d421abe539f38a45a789ee61
+
+pkgname = pocketbard

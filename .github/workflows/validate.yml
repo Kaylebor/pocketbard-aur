@@ -1,0 +1,52 @@
+name: Validate package
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Install build tools
+        run: pacman -Syu --noconfirm --needed git python binutils curl
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare unprivileged builder
+        run: |
+          useradd --create-home builder
+          chown -R builder .
+      - name: Install declared dependencies
+        run: |
+          mapfile -t dependencies < <(su builder -s /bin/bash -c 'makepkg --printsrcinfo' | awk '$1 == "depends" {print $3}')
+          test "${#dependencies[@]}" -gt 0
+          pacman -S --noconfirm --needed "${dependencies[@]}"
+      - name: Check recipe metadata and tests
+        run: |
+          su builder -s /bin/bash -c 'makepkg --printsrcinfo' > /tmp/actual-srcinfo
+          diff -u .SRCINFO /tmp/actual-srcinfo
+          python -m unittest discover -s tests -v
+      - name: Build as an unprivileged user
+        run: |
+          su builder -s /bin/bash -c 'makepkg --noconfirm'
+      - name: Verify native dependencies and package layout
+        run: |
+          archives=(pocketbard-*-linux-amd64.tar.gz)
+          packages=(pocketbard-*.pkg.tar.*)
+          test "${#archives[@]}" -eq 1
+          test "${#packages[@]}" -eq 1
+          su builder -s /bin/bash -c 'python scripts/check_deps.py pocketbard-*-linux-amd64.tar.gz'
+          bsdtar -tf "${packages[0]}" > /tmp/package-files
+          grep -Fx 'usr/bin/pocketbard' /tmp/package-files
+          grep -Fx 'usr/lib/pocketbard/bin/pocketbard' /tmp/package-files
+          grep -Fx 'usr/share/applications/com.pocketbard.pocketbard.desktop' /tmp/package-files

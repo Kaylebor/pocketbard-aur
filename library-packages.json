@@ -1,0 +1,20 @@
+{
+  "ld-linux-x86-64.so.2": "glibc",
+  "libGL.so.1": "libglvnd",
+  "libX11.so.6": "libx11",
+  "libXext.so.6": "libxext",
+  "libXi.so.6": "libxi",
+  "libXrender.so.1": "libxrender",
+  "libXtst.so.6": "libxtst",
+  "libasound.so.2": "alsa-lib",
+  "libc.so.6": "glibc",
+  "libdl.so.2": "glibc",
+  "libfontconfig.so.1": "fontconfig",
+  "libgcc_s.so.1": "gcc-libs",
+  "libm.so.6": "glibc",
+  "libpthread.so.0": "glibc",
+  "librt.so.1": "glibc",
+  "libstdc++.so.6": "gcc-libs",
+  "libutil.so.1": "glibc",
+  "libz.so.1": "zlib"
+}

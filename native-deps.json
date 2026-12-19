@@ -1,0 +1,30 @@
+{
+  "bundled_needed": [
+    "libawt.so",
+    "libawt_xawt.so",
+    "libfreetype.so",
+    "libjava.so",
+    "libjvm.so",
+    "libnet.so"
+  ],
+  "external_needed": [
+    "ld-linux-x86-64.so.2",
+    "libGL.so.1",
+    "libX11.so.6",
+    "libXext.so.6",
+    "libXi.so.6",
+    "libXrender.so.1",
+    "libXtst.so.6",
+    "libasound.so.2",
+    "libc.so.6",
+    "libdl.so.2",
+    "libfontconfig.so.1",
+    "libgcc_s.so.1",
+    "libm.so.6",
+    "libpthread.so.0",
+    "librt.so.1",
+    "libstdc++.so.6",
+    "libutil.so.1",
+    "libz.so.1"
+  ]
+}
