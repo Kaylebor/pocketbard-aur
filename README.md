@@ -3,6 +3,7 @@
 This repository packages the official x86-64 Linux archive for pacman and the
 AUR. Pocket Bard is proprietary. The packaging scripts are Zero-Clause BSD
 licensed. The application and its content retain their upstream terms.
+Codex assisted with development and review of the packaging and workflows.
 
 ## Local build
 
@@ -63,7 +64,8 @@ The default branch must be named `main`.
 4. Create an `aur` GitHub environment and set its `AUR_PRIVATE_KEY` secret to
    a dedicated SSH private key registered to the maintainer's AUR account.
    Review the environment's protection settings. The workflow verifies the
-   AUR host fingerprint published by Arch Linux.
+   AUR host fingerprint published by Arch Linux. Set the repository variable
+   `AUR_PUBLISH_ENABLED` to `true` when ready to publish.
 5. Enable the branch protections described above. Run the release check
    manually once and inspect the Actions results.
 
@@ -75,11 +77,12 @@ secret are configured.
 
 `native-deps.json` records ELF `DT_NEEDED` names found in the archive.
 `library-packages.json` maps external library names to Arch packages.
-CI rejects new unmapped libraries and missing declared packages. Review
+CI rejects new unmapped libraries and missing declared packages. It also checks
+the staged ELF dependency trees with `lddtree` from `pax-utils`. Review
 changes to both files and `PKGBUILD` when upstream adds libraries.
 
-This static check cannot establish runtime compatibility, resolve every
-library search path, or detect all libraries loaded with `dlopen`. Test
+These checks cannot establish runtime compatibility or detect all libraries
+loaded with `dlopen`. Test
 launch and audio playback on a desktop before approving consequential updates.
 
 The host-key fingerprint comes from

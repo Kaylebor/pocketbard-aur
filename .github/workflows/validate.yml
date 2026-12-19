@@ -18,7 +18,7 @@ jobs:
     container: archlinux:base-devel
     steps:
       - name: Install build tools
-        run: pacman -Syu --noconfirm --needed git python binutils curl
+        run: pacman -Syu --noconfirm --needed git python binutils curl pax-utils
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -46,6 +46,7 @@ jobs:
           test "${#archives[@]}" -eq 1
           test "${#packages[@]}" -eq 1
           su builder -s /bin/bash -c 'python scripts/check_deps.py pocketbard-*-linux-amd64.tar.gz'
+          su builder -s /bin/bash -c 'python scripts/check_loader.py pkg/pocketbard/usr/lib/pocketbard'
           bsdtar -tf "${packages[0]}" > /tmp/package-files
           grep -Fx 'usr/bin/pocketbard' /tmp/package-files
           grep -Fx 'usr/lib/pocketbard/bin/pocketbard' /tmp/package-files

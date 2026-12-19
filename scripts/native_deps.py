@@ -17,8 +17,6 @@ def inspect_archive(archive):
         elf = Path(temporary) / "elf"
         for member in tar:
             if not member.isfile():
-                if member.issym():
-                    bundled.add(PurePosixPath(member.name).name)
                 continue
             stream = tar.extractfile(member)
             if stream is None:
@@ -27,7 +25,6 @@ def inspect_archive(archive):
                 magic = stream.read(4)
                 if magic != b"\x7fELF":
                     continue
-                bundled.add(PurePosixPath(member.name).name)
                 with elf.open("wb") as target:
                     target.write(magic)
                     shutil.copyfileobj(stream, target)
@@ -35,6 +32,15 @@ def inspect_archive(archive):
                 ["readelf", "-d", str(elf)], check=True, capture_output=True, text=True
             )
             needed.update(re.findall(r"\(NEEDED\).*?\[([^\]]+)\]", result.stdout))
+            path = PurePosixPath(member.name)
+            soname = re.search(r"\(SONAME\).*?\[([^\]]+)\]", result.stdout)
+            # Only regular ELF libraries in the launcher's runtime search paths
+            # count. Unrelated files and dangling symlinks cannot satisfy a dependency.
+            if (len(path.parts) >= 5 and re.fullmatch(r"pocketbard-[\d.]+", path.parts[0])
+                    and path.parts[1:-1] in (("lib", "runtime", "lib"),
+                                             ("lib", "runtime", "lib", "server"))
+                    and soname and soname[1] == path.name):
+                bundled.add(path.name)
     if not needed:
         raise ValueError("No ELF dependencies found in archive")
     return {"bundled_needed": sorted(needed & bundled),

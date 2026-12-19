@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from subprocess import CalledProcessError
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -55,6 +56,29 @@ class DiscoveryTests(unittest.TestCase):
                 self.assertIn(f"pkgrel={expected_rel}\n", recipe)
                 self.assertEqual((root / ".SRCINFO").read_text(), "metadata\n")
                 self.assertTrue((root / "native-deps.json").exists())
+
+    def test_metadata_failure_leaves_original_files_intact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            original = {
+                "PKGBUILD": "pkgver=3.2.4\npkgrel=1\n_build=245\nsha256sums=('" + "0" * 64 + "')\n",
+                ".SRCINFO": "old metadata\n",
+                "native-deps.json": "old inventory\n",
+            }
+            for name, content in original.items():
+                (root / name).write_text(content)
+            url = self.url.replace("3.2.4", "3.2.5").replace("245", "250")
+            def fetch(address, limit):
+                return f'"{url}"'.encode() if address == update.PAGE else b"archive"
+            with patch.object(update, "ROOT", root), \
+                 patch.object(update, "fetch", side_effect=fetch), \
+                 patch.object(update, "inspect_archive", return_value={"external_needed": []}), \
+                 patch.object(update.subprocess, "run", side_effect=CalledProcessError(1, "makepkg")), \
+                 patch.object(sys, "argv", ["update.py", "--apply"]):
+                with self.assertRaises(CalledProcessError):
+                    update.main()
+            for name, content in original.items():
+                self.assertEqual((root / name).read_text(), content)
 
 
 if __name__ == "__main__":

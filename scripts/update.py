@@ -93,11 +93,17 @@ def main():
                             f"sha256sums=('{digest}')", recipe, flags=re.MULTILINE)
     if count != 1:
         raise ValueError("Expected one SHA-256 checksum")
-    recipe_path.write_text(recipe)
-    (ROOT / "native-deps.json").write_text(json.dumps(inventory, indent=2) + "\n")
-    result = subprocess.run(["makepkg", "--printsrcinfo"], cwd=ROOT, check=True,
-                            capture_output=True, text=True)
-    (ROOT / ".SRCINFO").write_text(result.stdout)
+    # Generate everything before touching the working tree. Replace PKGBUILD
+    # last so an interrupted replacement can be retried from the old version.
+    with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+        staged = Path(temporary)
+        (staged / "PKGBUILD").write_text(recipe)
+        (staged / "native-deps.json").write_text(json.dumps(inventory, indent=2) + "\n")
+        result = subprocess.run(["makepkg", "--printsrcinfo"], cwd=staged, check=True,
+                                capture_output=True, text=True)
+        (staged / ".SRCINFO").write_text(result.stdout)
+        for name in ("native-deps.json", ".SRCINFO", "PKGBUILD"):
+            (staged / name).replace(ROOT / name)
 
 
 if __name__ == "__main__":
